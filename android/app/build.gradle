@@ -1,6 +1,7 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
+apply plugin: "com.google.gms.google-services"
 
 /**
  * This is the configuration block to customize your React Native Android app.
@@ -84,6 +85,24 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+
+        // ====================================================================
+        // FIX NDK & C++ KOMPATIBILITAS
+
+        // 1. MENGUNCI NDK VERSION: Mengatasi konflik NDK (CXX1104)
+        ndkVersion "27.1.12297006" 
+
+        // 2. FIX C++ STL & C++ STANDARD: Memperbaiki error kompilasi C++ (std::format)
+        externalNativeBuild {
+            cmake {
+                // FIX: Mengubah STL menjadi c++_shared (diperlukan Hermes)
+                arguments "-DANDROID_CPP_FEATURES=exceptions rtti", 
+                          "-DANDROID_TOOLCHAIN=clang", 
+                          "-DANDROID_STL=c++_shared" 
+                // FIX: Memaksa standar C++ yang lebih stabil
+                cppFlags "-std=c++17" 
+            }
+        }
     }
     signingConfigs {
         debug {
@@ -116,4 +135,13 @@ dependencies {
     } else {
         implementation jscFlavor
     }
+
+    // ====================================================================
+    // INTEGRASI FIREBASE
+    // Import Firebase BoM (Bill of Materials)
+    implementation(platform("com.google.firebase:firebase-bom:34.6.0")) 
+    
+    // Dependensi untuk Authentication dan Firestore
+    implementation 'com.google.firebase:firebase-auth' 
+    implementation 'com.google.firebase:firebase-firestore'
 }
